@@ -1,12 +1,17 @@
 import { useEffect, useState } from "react";
 import {
+  ArrowLeft,
+  ArrowRight,
   ArrowDown,
   ArrowUpRight,
+  BookOpen,
   Code2,
   ExternalLink,
+  GraduationCap,
   Globe,
   Mail,
   Menu,
+  Rocket,
   Smartphone,
   X,
 } from "lucide-react";
@@ -76,21 +81,27 @@ const skillGroups = [
   },
 ];
 
-const journey = [
+const journeyEntries = [
   {
     date: "2026 — Present",
+    category: "STUDY",
     title: "B.Tech — Computer Science Engineering",
     text: "Building deeper foundations in software engineering, databases, web development and modern application architecture.",
+    icon: GraduationCap,
   },
   {
     date: "2023 — 2026",
+    category: "STUDY",
     title: "Diploma — Mechanical Engineering",
     text: "Government Polytechnic Chhapra. Completed the diploma with hands-on engineering and project experience.",
+    icon: BookOpen,
   },
   {
     date: "2025 — Present",
-    title: "Software & App Development",
+    category: "BUILDING",
+    title: "Turning ideas into apps",
     text: "Building practical projects across React, Android, Firebase, Node.js, IoT and AI-assisted workflows.",
+    icon: Rocket,
   },
 ];
 
@@ -143,6 +154,10 @@ function App() {
   }, [selectedProject]);
 
   const closeMenu = () => setMenuOpen(false);
+
+  if (window.location.pathname.replace(/\/+$/, "") === "/journey") {
+    return <JourneyPage />;
+  }
 
   return (
     <div className="app">
@@ -284,20 +299,28 @@ function App() {
           </div>
         </section>
 
-        <section className="section journey-section" id="experience">
-          <SectionHeading number="04" title="Education & Journey" />
-          <div className="timeline">
-            {journey.map((item) => (
-              <div className="timeline-item" key={item.title}>
-                <span className="timeline-date">{item.date}</span>
-                <div className="timeline-content">
-                  <span className="timeline-dot"></span>
-                  <h3>{item.title}</h3>
-                  <p>{item.text}</p>
-                </div>
+        <section className="section journey-feature-section" id="experience">
+          <SectionHeading number="04" title="My Journey" />
+          <a className="journey-feature" href="/journey">
+            <div className="journey-feature-copy">
+              <span className="eyebrow">A PERSONAL STORY · OPEN TO EXPLORE</span>
+              <h3>Learning, building, <span>and becoming.</span></h3>
+              <p>
+                From engineering studies to web and mobile projects, follow the
+                chapters behind the work.
+              </p>
+              <div className="journey-feature-tags">
+                <span><GraduationCap size={15} /> Education</span>
+                <span><Rocket size={15} /> Apps & ideas</span>
               </div>
-            ))}
-          </div>
+              <span className="journey-feature-link">Explore my journey <ArrowUpRight size={17} /></span>
+            </div>
+            <div className="journey-feature-image">
+              <img src="/journey-portrait.png" alt="Aniket Raj in a black suit" />
+              <span className="journey-image-caption">ANIKET RAJ <i>·</i> THE STORY SO FAR</span>
+            </div>
+            <span className="journey-feature-arrow" aria-hidden="true"><ArrowUpRight size={22} /></span>
+          </a>
         </section>
 
         <section className="section contact" id="contact">
@@ -344,13 +367,107 @@ function App() {
   );
 }
 
+function JourneyPage() {
+  return (
+    <div className="journey-page">
+      <header className="journey-nav">
+        <a href="/" className="journey-logo">AR<span>.</span></a>
+        <span className="journey-nav-label">A PERSONAL JOURNEY</span>
+        <a className="journey-back" href="/#experience"><ArrowLeft size={16} /> Back to portfolio</a>
+      </header>
+
+      <main>
+        <section className="journey-hero">
+          <div className="journey-hero-copy">
+            <span className="journey-overline"><i /> CHAPTERS IN PROGRESS</span>
+            <h1>My journey<span>.</span><br /><em>Still becoming.</em></h1>
+            <p>
+              A story of learning by doing — from engineering classrooms to
+              building useful apps, one idea at a time.
+            </p>
+            <a className="journey-hero-link" href="#chapters">Follow the path <ArrowDown size={16} /></a>
+            <div className="journey-hero-meta"><span>STUDY</span><b>×</b><span>BUILD</span><b>×</b><span>LEARN</span></div>
+          </div>
+          <div className="journey-hero-image">
+            <img src="/journey-cover.png" alt="Aniket Raj in a bold red studio portrait" />
+            <span className="journey-image-index">01 — A WORK IN PROGRESS</span>
+          </div>
+          <span className="journey-hero-side-note">ANIKET RAJ · BIHAR, INDIA</span>
+        </section>
+
+        <section className="journey-intro">
+          <span className="journey-overline"><i /> THE THROUGH LINE</span>
+          <p>
+            I’m Aniket Raj — a CSE student and developer exploring how thoughtful
+            software can make everyday things a little easier.
+          </p>
+        </section>
+
+        <section className="journey-chapters" id="chapters">
+          <div className="journey-chapters-heading">
+            <span className="journey-overline"><i /> THE ROAD SO FAR</span>
+            <h2>Every chapter<br />adds a new skill.</h2>
+            <p>Studies give me the foundations. Building gives those ideas somewhere to go.</p>
+            <a href="/#projects">See the projects <ArrowRight size={16} /></a>
+          </div>
+          <div className="journey-timeline">
+            {journeyEntries.map((entry, index) => {
+              const EntryIcon = entry.icon;
+              return (
+                <article className="journey-entry" key={entry.title}>
+                  <div className="journey-entry-marker"><span>{String(index + 1).padStart(2, "0")}</span><i /></div>
+                  <div className="journey-entry-card">
+                    <div className="journey-entry-top">
+                      <span className="journey-entry-category"><EntryIcon size={15} /> {entry.category}</span>
+                      <span className="journey-entry-date">{entry.date}</span>
+                    </div>
+                    <h3>{entry.title}</h3>
+                    <p>{entry.text}</p>
+                    {entry.category === "BUILDING" && (
+                      <div className="journey-project-strip">
+                        {[projects[0], projects[2], projects[4]].map((project) => (
+                          <a className="journey-project-chip" href="/#projects" key={project.title}>
+                            <img src={project.image} alt="" />
+                            <span>{project.title}</span>
+                            <ArrowUpRight size={14} />
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="journey-next">
+          <div className="journey-next-image"><img src="/journey-portrait.png" alt="" /></div>
+          <div>
+            <span className="journey-overline"><i /> MORE TO COME</span>
+            <h2>The next chapter<br /><em>is being built.</em></h2>
+            <p>Curious what I’ve been working on lately?</p>
+            <a href="/#projects" className="journey-hero-link">Explore my projects <ArrowRight size={16} /></a>
+          </div>
+        </section>
+      </main>
+
+      <footer className="journey-footer">
+        <a href="/" className="journey-logo">AR<span>.</span></a>
+        <span>© 2026 Aniket Raj · Made with curiosity.</span>
+        <a href="mailto:raj051635@gmail.com">Say hello <ArrowUpRight size={14} /></a>
+      </footer>
+    </div>
+  );
+}
+
 function Navbar({ open, setOpen, closeMenu }) {
   return (
     <header className="navbar">
       <a href="#home" className="logo" onClick={closeMenu}>AR<span>.</span></a>
       <nav className={open ? "nav-open" : ""}>
-        {["Home", "About", "Skills", "Projects", "Experience", "Contact"].map((item) => (
-          <a key={item} href={`#${item.toLowerCase() === "experience" ? "experience" : item.toLowerCase()}`} onClick={closeMenu}>{item}</a>
+        {["Home", "About", "Skills", "Projects", "My Journey", "Contact"].map((item) => (
+          <a key={item} href={item === "My Journey" ? "/journey" : `#${item.toLowerCase()}`} onClick={closeMenu}>{item}</a>
         ))}
       </nav>
       <a href="#contact" className="nav-button" onClick={closeMenu}>Let's Talk <ArrowUpRight size={16} /></a>
