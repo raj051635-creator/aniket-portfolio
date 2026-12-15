@@ -496,7 +496,8 @@ button:hover{border-color:#d51b42;box-shadow:0 0 35px #a9082b66,inset 0 0 18px #
  if(!canvas||!ctx)return;
  const particles=[],coarse=matchMedia('(pointer:coarse)').matches;
  const maxParticles=coarse?42:112;
- let frame=0,last=null,dpr=1,enabled=!motion.matches,lastFrame=0,ring=null;
+ let frame=0,last=null,dpr=1,enabled=!motion.matches,lastFrame=0,ring=null,fireVisible=false;
+ canvas.style.display='none';
  function resize(){
   dpr=Math.min(devicePixelRatio||1,coarse?1:1.25);
   canvas.width=Math.round(innerWidth*dpr);
@@ -513,7 +514,7 @@ button:hover{border-color:#d51b42;box-shadow:0 0 35px #a9082b66,inset 0 0 18px #
   }
   schedule()
  }
- function schedule(){if(!frame&&(particles.length||ring))frame=requestAnimationFrame(draw)}
+ function schedule(){if(particles.length||ring){if(!fireVisible){fireVisible=true;canvas.style.display='block'}if(!frame)frame=requestAnimationFrame(draw)}else if(fireVisible){fireVisible=false;canvas.style.display='none'}}
  function sparkBurst(x,y,touch){
   add(x,y,touch?10:24,true,touch);
   ring={x,y,life:touch?.2:.32,maxLife:touch?.2:.32}
@@ -552,7 +553,7 @@ button:hover{border-color:#d51b42;box-shadow:0 0 35px #a9082b66,inset 0 0 18px #
  addEventListener('pointermove',move,{passive:true});
  addEventListener('pointerdown',burst,{passive:true});
  addEventListener('pointerout',e=>{if(!e.relatedTarget)last=null},{passive:true});
- function clear(){particles.length=0;ring=null;last=null;lastFrame=0;if(frame){cancelAnimationFrame(frame);frame=0}ctx.clearRect(0,0,innerWidth,innerHeight)}
+ function clear(){particles.length=0;ring=null;last=null;lastFrame=0;if(frame){cancelAnimationFrame(frame);frame=0}if(fireVisible){fireVisible=false;canvas.style.display='none'}ctx.clearRect(0,0,innerWidth,innerHeight)}
  const onMotionChange=e=>{enabled=!e.matches;if(!enabled)clear()};
  if(typeof motion.addEventListener==='function')motion.addEventListener('change',onMotionChange);
  else motion.addListener(onMotionChange);
@@ -563,15 +564,16 @@ button:hover{border-color:#d51b42;box-shadow:0 0 35px #a9082b66,inset 0 0 18px #
 <script>
 (function(){
  const progress=document.getElementById('journeyProgress');
- let progressFrame=0;
+ let progressFrame=0,maxScroll=1;
+ function measureProg(){maxScroll=Math.max(1,document.documentElement.scrollHeight-innerHeight);if(!progressFrame)progressFrame=requestAnimationFrame(updateProgress)}
  function updateProgress(){
   progressFrame=0;
-  const maxScroll=document.documentElement.scrollHeight-innerHeight;
-  progress.style.transform=`scaleX(${maxScroll>0?Math.min(scrollY/maxScroll,1):0})`
+  progress.style.transform=`scaleX(${Math.min(scrollY/maxScroll,1).toFixed(4)})`
  }
  addEventListener('scroll',()=>{if(!progressFrame)progressFrame=requestAnimationFrame(updateProgress)},{passive:true});
- addEventListener('resize',updateProgress,{passive:true});
- updateProgress();
+ addEventListener('resize',measureProg,{passive:true});
+ if('ResizeObserver' in window)new ResizeObserver(measureProg).observe(document.body);
+ measureProg();
  if(matchMedia('(hover:hover)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   document.querySelectorAll('.journeyProject').forEach(card=>{
    card.addEventListener('pointermove',e=>{
