@@ -4,6 +4,15 @@
     <loc>https://aniketraj.site/</loc>
   </url>
   <url>
-    <loc>https://aniketraj.site/journey.html</loc>
+    <loc>https://aniketraj.site/main/</loc>
+  </url>
+  <url>
+    <loc>https://aniketraj.site/main/journey.html</loc>
+  </url>
+  <url>
+    <loc>https://aniketraj.site/house/</loc>
+  </url>
+  <url>
+    <loc>https://aniketraj.site/agents/</loc>
   </url>
 </urlset>
